@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.aliyun.devbox.gateway</id>
     <name>Aliyun Application Manager</name>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <vendor>Aliyun</vendor>
     <description><![CDATA[
         Aliyun Devbox Gateway Plugin - Connect to Aliyun Devbox instances via JetBrains IDE.
