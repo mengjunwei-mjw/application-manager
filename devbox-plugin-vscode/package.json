@@ -10,13 +10,13 @@
     "aliyun"
   ],
   "bugs": {
-    "url": "https://github.com/aliyun/applicationmanager/issues"
+    "url": "https://github.com/mengjunwei-mjw/application-manager/issues"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/aliyun/applicationmanager"
+    "url": "https://github.com/mengjunwei-mjw/application-manager.git"
   },
-  "homepage": "https://github.com/aliyun/applicationmanager/blob/main/README.md",
+  "homepage": "https://github.com/mengjunwei-mjw/application-manager/blob/main/devbox-plugin-vscode/README.md",
   "publisher": "Aliyun-OOS",
   "license": "Apache-2.0",
   "icon": "images/icon.png",
