@@ -1,0 +1,8 @@
+{
+  "SSH Port is not correct,maybe your devbox's nodeport is over the limit": "SSH 端口不正确，可能应用的 nodeport 超过了限制",
+  "Failed to write SSH configuration": "写入 SSH 配置失败",
+  "Failed to write SSH private key": "写入 SSH 私钥失败",
+  "Please install \"Remote - SSH\" extension to connect to a devbox workspace.": "请安装 \"Remote - SSH\" 扩展以连接到远程工作区。",
+  "Install": "安装",
+  "Cancel": "取消"
+}

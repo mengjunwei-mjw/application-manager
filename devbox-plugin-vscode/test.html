@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>一键 VSCode 远程连接 ECS 方案</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    
+    /* 方案页面样式 */
+    .design-page {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .design-page h1 {
+      text-align: center;
+      color: #1a1a2e;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 40px;
+      font-size: 14px;
+    }
+    .section {
+      margin-bottom: 30px;
+    }
+    .section h2 {
+      color: #667eea;
+      font-size: 18px;
+      margin-bottom: 15px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #eee;
+    }
+    .flow-diagram {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8f9ff;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .flow-step {
+      text-align: center;
+      flex: 1;
+    }
+    .flow-step .icon {
+      width: 50px;
+      height: 50px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px;
+      color: white;
+      font-size: 20px;
+    }
+    .flow-step .label {
+      font-size: 13px;
+      color: #555;
+    }
+    .flow-arrow {
+      color: #667eea;
+      font-size: 24px;
+      padding: 0 10px;
+    }
+    .option-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    .option-card {
+      background: #f8f9ff;
+      border-radius: 10px;
+      padding: 20px;
+      border-left: 4px solid #667eea;
+    }
+    .option-card h3 {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .option-card ul {
+      font-size: 13px;
+      color: #666;
+      padding-left: 18px;
+    }
+    .option-card li {
+      margin-bottom: 5px;
+    }
+    .highlight-box {
+      background: linear-gradient(135deg, #667eea15, #764ba215);
+      border: 1px solid #667eea30;
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .highlight-box ol {
+      padding-left: 20px;
+      color: #444;
+      font-size: 14px;
+    }
+    .highlight-box li {
+      margin-bottom: 8px;
+    }
+    .btn-demo {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      color: white;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 30px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-demo:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    }
+    .prereq {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      padding: 12px 15px;
+      font-size: 13px;
+      color: #856404;
+      margin-bottom: 20px;
+    }
+    .prereq strong {
+      color: #664d03;
+    }
+
+    /* 演示页面样式 */
+    .demo-page {
+      display: none;
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .demo-page.active {
+      display: block;
+    }
+    .design-page.hidden {
+      display: none;
+    }
+    .demo-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+    .btn-back {
+      background: #f0f0f0;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 15px;
+    }
+    .btn-back:hover {
+      background: #e0e0e0;
+    }
+    .demo-header h2 {
+      color: #333;
+      font-size: 20px;
+    }
+    .info {
+      background: #e7f3ff;
+      border: 1px solid #b3d7ff;
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #004085;
+    }
+    .install-box {
+      background: #f0f4f8;
+      border: 1px solid #d0d7de;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+    .install-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    .install-cmd {
+      display: flex;
+      align-items: center;
+      background: #1e1e1e;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .install-cmd code {
+      flex: 1;
+      color: #4ec9b0;
+      font-family: 'SF Mono', Monaco, monospace;
+      font-size: 13px;
+    }
+    .btn-copy {
+      background: #3c3c3c;
+      color: #ccc;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-copy:hover {
+      background: #4c4c4c;
+    }
+    .install-tip {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.8;
+    }
+    .install-tip code {
+      background: #e9ecef;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+    }
+    .install-tip kbd {
+      background: #333;
+      color: #fff;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-family: inherit;
+    }
+    .code-path-tip {
+      color: #888;
+      font-size: 11px;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 500;
+      color: #555;
+      font-size: 14px;
+    }
+    input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    textarea {
+      height: 150px;
+      font-family: 'SF Mono', Monaco, monospace;
+      resize: vertical;
+    }
+    .row {
+      display: flex;
+      gap: 15px;
+    }
+    .row .form-group {
+      flex: 1;
+    }
+    .btn-primary {
+      padding: 12px 24px;
+      font-size: 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #667eea;
+      color: white;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover {
+      background: #5a6fd6;
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #28a745, #20c997);
+      color: white;
+      display: none;
+      font-size: 15px;
+      padding: 14px 28px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .btn-success:hover {
+      transform: scale(1.02);
+    }
+    #result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px solid #e9ecef;
+      display: none;
+    }
+    #result h3 {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 10px;
+    }
+    #generatedLink {
+      word-break: break-all;
+      background: #fff;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: 'SF Mono', Monaco, monospace;
+      font-size: 11px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      max-height: 100px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 600px) {
+      .flow-diagram {
+        flex-direction: column;
+        gap: 15px;
+      }
+      .flow-arrow {
+        transform: rotate(90deg);
+      }
+      .row {
+        flex-direction: column;
+        gap: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 方案描述页面 -->
+    <div class="design-page" id="designPage">
+      <h1>一键 VSCode 远程连接 ECS</h1>
+      <p class="subtitle">通过 VSCode 插件实现免密一键连接阿里云 ECS 服务器</p>
+
+      <div class="prereq">
+        <strong>前提条件：</strong>ECS 实例需具备公网 IP，且安全组已开放 22 端口
+      </div>
+
+      <div class="section">
+        <h2>整体流程</h2>
+        <div class="flow-diagram">
+          <div class="flow-step">
+            <div class="icon">1</div>
+            <div class="label">生成密钥对</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="icon">2</div>
+            <div class="label">配置 ECS 免密登录</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="icon">3</div>
+            <div class="label">生成连接链接</div>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <div class="icon">4</div>
+            <div class="label">VSCode 一键连接</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>服务端配置方案</h2>
+        <div class="option-cards">
+          <div class="option-card">
+            <h3>方案一：代码生成密钥</h3>
+            <ul>
+              <li>后端代码生成密钥对</li>
+              <li>云助手配置 SSHD 服务</li>
+              <li>自动写入公钥到服务器</li>
+            </ul>
+          </div>
+          <div class="option-card">
+            <h3>方案二：服务器生成密钥</h3>
+            <ul>
+              <li>云助手执行 ssh-keygen</li>
+              <li>自动配置 SSHD 服务</li>
+              <li>云助手回传私钥内容</li>
+            </ul>
+          </div>
+          <div class="option-card">
+            <h3>方案三：ECS 密钥对 API</h3>
+            <ul>
+              <li>调用 CreateKeyPair 接口</li>
+              <li>创建实例时绑定密钥</li>
+              <li>接口直接返回私钥</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>客户端工作流程</h2>
+        <div class="highlight-box">
+          <ol>
+            <li><strong>安装插件</strong> - 用户安装 VSCode 扩展，插件注册 <code>vscode://</code> 协议</li>
+            <li><strong>生成链接</strong> - 控制台生成包含私钥信息的连接链接</li>
+            <li><strong>唤起插件</strong> - 用户点击链接，浏览器唤起 VSCode 插件</li>
+            <li><strong>自动配置</strong> - 插件自动将私钥写入本地 SSH 配置</li>
+            <li><strong>建立连接</strong> - 通过 Remote-SSH 免密连接到 ECS</li>
+          </ol>
+        </div>
+      </div>
+
+      <button class="btn-demo" onclick="showDemo()">查看演示 Demo</button>
+    </div>
+
+    <!-- 演示页面 -->
+    <div class="demo-page" id="demoPage">
+      <div class="demo-header">
+        <button class="btn-back" onclick="showDesign()">← 返回方案</button>
+        <h2>SSH 连接测试</h2>
+      </div>
+
+      <div class="install-box">
+        <div class="install-title">安装 VSCode 插件</div>
+        <div class="install-cmd">
+          <code id="installCmd">code --install-extension applicationmanager-1.0.0.vsix</code>
+          <button class="btn-copy" onclick="copyInstallCmd()" title="复制命令">复制</button>
+        </div>
+        <div class="install-tip">
+          请先在项目根目录执行以上命令安装插件，或使用 <code>./install.sh</code> 脚本安装<br>
+          <span class="code-path-tip">若 <code>code</code> 命令不可用，macOS 完整路径为：<code>/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code</code><br>
+          或在 VSCode 中按 <kbd>Cmd+Shift+P</kbd> → 输入 <code>Shell Command: Install 'code' command in PATH</code></span>
+        </div>
+      </div>
+      
+      <div class="info">
+        填写以下信息后点击「生成连接」，然后点击「VSCode 一键连接」按钮打开 VSCode 并连接到远程服务器。
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="sshHost">SSH 主机地址</label>
+          <input type="text" id="sshHost" placeholder="例如: 1.2.3.4" value="">
+        </div>
+        <div class="form-group">
+          <label for="sshPort">SSH 端口</label>
+          <input type="number" id="sshPort" placeholder="22" value="22">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group">
+          <label for="sshUser">SSH 用户名</label>
+          <input type="text" id="sshUser" placeholder="例如: root" value="root">
+        </div>
+        <div class="form-group">
+          <label for="workingDir">远程工作目录</label>
+          <input type="text" id="workingDir" placeholder="例如: /home/user" value="/root">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="sshHostLabel">连接标识（用于区分不同连接）</label>
+        <input type="text" id="sshHostLabel" placeholder="例如: my-ecs-server" value="">
+      </div>
+
+      <div class="form-group">
+        <label for="privateKey">SSH 私钥内容</label>
+        <textarea id="privateKey" placeholder="粘贴您的 SSH 私钥内容，以 -----BEGIN 开头..."></textarea>
+        <small style="color: #666; font-size: 12px;">提示：如果公钥验证登录失败，请确保私钥内容最后包含一个换行符，再进行重试</small>
+      </div>
+
+      <button class="btn-primary" onclick="generateLink()">生成连接</button>
+
+      <div id="result">
+        <h3>生成的链接：</h3>
+        <div id="generatedLink"></div>
+        <button class="btn-success" id="connectBtn" onclick="openVSCode()">VSCode 一键连接</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let generatedUri = '';
+
+    function copyInstallCmd() {
+      const cmd = document.getElementById('installCmd').textContent;
+      navigator.clipboard.writeText(cmd).then(() => {
+        const btn = document.querySelector('.btn-copy');
+        btn.textContent = '已复制';
+        setTimeout(() => { btn.textContent = '复制'; }, 2000);
+      });
+    }
+
+    function showDemo() {
+      document.getElementById('designPage').classList.add('hidden');
+      document.getElementById('demoPage').classList.add('active');
+    }
+
+    function showDesign() {
+      document.getElementById('designPage').classList.remove('hidden');
+      document.getElementById('demoPage').classList.remove('active');
+    }
+
+    function generateLink() {
+      const sshHost = document.getElementById('sshHost').value.trim();
+      const sshPort = document.getElementById('sshPort').value.trim();
+      const sshUser = document.getElementById('sshUser').value.trim();
+      const workingDir = document.getElementById('workingDir').value.trim();
+      const sshHostLabel = document.getElementById('sshHostLabel').value.trim();
+      const privateKey = document.getElementById('privateKey').value;
+
+      if (!sshHost || !sshPort || !sshUser || !workingDir || !sshHostLabel || !privateKey) {
+        alert('请填写所有字段');
+        return;
+      }
+
+      // Base64 编码私钥
+      const base64PrivateKey = btoa(privateKey);
+      
+      // 构建 sshDomain
+      const sshDomain = `${sshUser}@${sshHost}`;
+      
+      // 构建 VSCode URI
+      const params = new URLSearchParams({
+        sshDomain: sshDomain,
+        sshPort: sshPort,
+        base64PrivateKey: base64PrivateKey,
+        sshHostLabel: sshHostLabel,
+        workingDir: workingDir
+      });
+
+      generatedUri = `vscode://aliyun.applicationmanager?${params.toString()}`;
+
+      // 显示结果
+      document.getElementById('generatedLink').textContent = generatedUri;
+      document.getElementById('result').style.display = 'block';
+      document.getElementById('connectBtn').style.display = 'inline-block';
+    }
+
+    function openVSCode() {
+      if (generatedUri) {
+        window.location.href = generatedUri;
+      }
+    }
+  </script>
+</body>
+</html>

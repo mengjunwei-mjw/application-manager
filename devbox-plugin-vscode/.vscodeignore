@@ -1,0 +1,16 @@
+.vscode/**
+.vscode-test/**
+src/**
+.gitignore
+webpack.config.js
+tsconfig.json
+node_modules/**
+out/**
+*.vsix
+.idea/**
+.qoder/**
+demo1.png
+demo2.png
+design.md
+test.html
+install.sh

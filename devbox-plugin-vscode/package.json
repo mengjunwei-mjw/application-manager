@@ -1,0 +1,85 @@
+{
+  "name": "aliyun-devbox",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.0.0",
+  "keywords": [
+    "applicationmanager",
+    "remote development",
+    "ssh",
+    "aliyun"
+  ],
+  "bugs": {
+    "url": "https://github.com/aliyun/applicationmanager/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aliyun/applicationmanager"
+  },
+  "homepage": "https://github.com/aliyun/applicationmanager/blob/main/README.md",
+  "publisher": "Aliyun-OOS",
+  "license": "Apache-2.0",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1e415e",
+    "theme": "dark"
+  },
+  "pricing": "Free",
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "l10n": "./l10n",
+  "categories": [
+    "Other"
+  ],
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onUri"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "applicationmanager.connectRemoteSSH",
+        "title": "%applicationmanager.connectRemoteSSH.title%"
+      },
+      {
+        "command": "applicationmanager.openExternalLink",
+        "title": "%applicationmanager.openInBrowser.title%"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "webpack",
+    "watch": "webpack --watch",
+    "package": "webpack --mode production --devtool hidden-source-map",
+    "compile-tests": "tsc -p . --outDir out",
+    "watch-tests": "tsc -p . -w --outDir out",
+    "pretest": "npm run compile-tests && npm run compile && npm run lint",
+    "lint": "eslint \"src/**/*.ts\"",
+    "test": "vscode-test"
+  },
+  "devDependencies": {
+    "@types/node": "20.x",
+    "@types/shimmer": "^1.2.0",
+    "@types/vscode": "^1.91.0",
+    "@typescript-eslint/eslint-plugin": "^7.14.1",
+    "@typescript-eslint/parser": "^7.11.0",
+    "@vscode/test-cli": "^0.0.9",
+    "@vscode/test-electron": "^2.4.0",
+    "eslint": "^8.57.0",
+    "ts-loader": "^9.5.1",
+    "typescript": "^5.4.5",
+    "webpack": "^5.93.0",
+    "webpack-cli": "^5.1.4"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.13",
+    "execa": "^9.5.1",
+    "ssh-config": "^5.0.0"
+  }
+}

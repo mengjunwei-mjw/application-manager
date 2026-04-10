@@ -1,0 +1,6 @@
+{
+  "displayName": "Aliyun Application Manager",
+  "description": "SSH remote connection tool for Aliyun Application Manager",
+  "applicationmanager.connectRemoteSSH.title": "Application Manager: Connect to Remote SSH",
+  "applicationmanager.openInBrowser.title": "Application Manager: Open in Browser"
+}

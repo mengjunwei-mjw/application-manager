@@ -1,0 +1,68 @@
+<idea-plugin>
+    <id>com.aliyun.devbox.gateway</id>
+    <name>Aliyun Application Manager</name>
+    <version>1.0.0</version>
+    <vendor>Aliyun</vendor>
+    <description><![CDATA[
+        Aliyun Devbox Gateway Plugin - Connect to Aliyun Devbox instances via JetBrains IDE.
+        Supports URI protocol activation for seamless remote development experience.
+    ]]></description>
+    <change-notes><![CDATA[
+        <h3>1.0.0</h3>
+        <ul>
+            <li>Initial release</li>
+            <li>Support URI protocol for remote SSH connection</li>
+            <li>Automatic SSH config and private key management</li>
+        </ul>
+    ]]></change-notes>
+
+    <idea-version since-build="241"/>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="com.aliyun.devbox.gateway.service.DevboxConnectionService"/>
+        <postStartupActivity implementation="com.aliyun.devbox.gateway.activity.UriHandlerStartupActivity"/>
+        <notificationGroup id="Devbox Gateway Notifications"
+                          displayType="BALLOON"
+                          key="devbox.gateway.notification.group"/>
+        <!-- 注册多 IDE 协议处理器 -->
+        <!-- PyCharm -->
+        <protocolHandler implementation="com.aliyun.devbox.gateway.protocol.DevboxProtocolHandler"/>
+        <!-- IntelliJ IDEA -->
+        <protocolHandler implementation="com.aliyun.devbox.gateway.protocol.DevboxProtocolHandler$Idea"/>
+        <!-- WebStorm -->
+        <protocolHandler implementation="com.aliyun.devbox.gateway.protocol.DevboxProtocolHandler$WebStorm"/>
+        <!-- GoLand -->
+        <protocolHandler implementation="com.aliyun.devbox.gateway.protocol.DevboxProtocolHandler$GoLand"/>
+        <!-- CLion -->
+        <protocolHandler implementation="com.aliyun.devbox.gateway.protocol.DevboxProtocolHandler$CLion"/>
+        <!-- Rider -->
+        <protocolHandler implementation="com.aliyun.devbox.gateway.protocol.DevboxProtocolHandler$Rider"/>
+        <!-- RubyMine -->
+        <protocolHandler implementation="com.aliyun.devbox.gateway.protocol.DevboxProtocolHandler$RubyMine"/>
+        <!-- PhpStorm -->
+        <protocolHandler implementation="com.aliyun.devbox.gateway.protocol.DevboxProtocolHandler$PhpStorm"/>
+    </extensions>
+
+    <actions>
+        <action id="Devbox.ConnectRemote"
+                class="com.aliyun.devbox.gateway.action.ConnectRemoteAction"
+                text="Connect to Devbox"
+                description="Connect to Aliyun Devbox instance">
+            <add-to-group group-id="WelcomeScreen.QuickStart" anchor="last"/>
+        </action>
+        
+        <action id="Devbox.ConnectFromTools"
+                class="com.aliyun.devbox.gateway.action.ConnectRemoteAction"
+                text="Connect to Devbox"
+                description="Connect to Aliyun Devbox instance">
+            <add-to-group group-id="ToolsMenu" anchor="first"/>
+        </action>
+    </actions>
+
+    <applicationListeners>
+        <listener class="com.aliyun.devbox.gateway.listener.UriActivationListener"
+                  topic="com.intellij.openapi.application.ApplicationActivationListener"/>
+    </applicationListeners>
+</idea-plugin>

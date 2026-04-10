@@ -1,0 +1,42 @@
+# IDE
+.idea/
+.vscode/
+.DS_Store
+
+# Dependencies
+node_modules/
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Build outputs
+dist/
+*.vsix
+*.zip
+
+# Logs
+*.log
+
+# Environment
+.env
+
+# Qoder
+.qoder/
+
+# Lock files
+package-lock.json
+
+# Kotlin/Java
+*.class
+*.jar
+*.war
+*.ear
+out/
+
+# Test files
+test.html
+
+# Demo images (optional, remove if you want to keep them)
+# demo*.png
